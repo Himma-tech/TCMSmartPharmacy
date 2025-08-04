@@ -1,0 +1,278 @@
+﻿<hc:Window
+    x:Class="TCMSmartPharmacy.Views.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:hc="https://handyorg.github.io/handycontrol"
+    xmlns:vm="clr-namespace:TCMSmartPharmacy.ViewModels"
+    Title="{Binding SystemTitle}"
+    Width="1200"
+    Height="800"
+    WindowStartupLocation="CenterScreen"
+    WindowState="Maximized">
+
+    <hc:Window.DataContext>
+        <vm:MainViewModel />
+    </hc:Window.DataContext>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="60" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="30" />
+        </Grid.RowDefinitions>
+
+        <!--  标题栏  -->
+        <Border Grid.Row="0" Background="{DynamicResource PrimaryBrush}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock
+                    Grid.Column="0"
+                    Margin="20,0"
+                    VerticalAlignment="Center"
+                    FontSize="24"
+                    FontWeight="Bold"
+                    Foreground="White"
+                    Text="{Binding SystemTitle}" />
+
+                <StackPanel
+                    Grid.Column="1"
+                    Margin="20,0"
+                    Orientation="Horizontal">
+                    <Button
+                        Margin="5"
+                        Command="{Binding StartSystemCommand}"
+                        Content="启动系统"
+                        Style="{StaticResource ButtonSuccess}" />
+                    <Button
+                        Margin="5"
+                        Command="{Binding StopSystemCommand}"
+                        Content="停止系统"
+                        Style="{StaticResource ButtonDanger}" />
+                    <Button
+                        Margin="5"
+                        Command="{Binding RefreshCommand}"
+                        Content="刷新"
+                        Style="{StaticResource ButtonInfo}" />
+                    <Button
+                        Margin="5"
+                        Command="{Binding SettingsCommand}"
+                        Content="设置"
+                        Style="{StaticResource ButtonDefault}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!--  主内容区域  -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!--  左侧图片轮播区域  -->
+            <Border
+                Grid.Column="0"
+                Margin="10"
+                Background="White"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="10">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock
+                        Grid.Row="0"
+                        Margin="20,15,20,10"
+                        FontSize="18"
+                        FontWeight="Bold"
+                        Foreground="{DynamicResource PrimaryBrush}"
+                        Text="系统概览" />
+
+                    <Border
+                        Grid.Row="1"
+                        Margin="20,0,20,20"
+                        ClipToBounds="True"
+                        CornerRadius="5">
+                        <Grid>
+                            <!--  图片轮播容器  -->
+                            <Viewbox Stretch="UniformToFill">
+                                <Image
+                                    x:Name="SlideImage"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Source="{Binding CurrentSlideImage}"
+                                    Stretch="UniformToFill">
+                                    <Image.Style>
+                                        <Style TargetType="Image">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding CurrentSlideImage}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Hidden" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Image.Style>
+                                    <Image.RenderTransform>
+                                        <TranslateTransform x:Name="SlideTransform" />
+                                    </Image.RenderTransform>
+                                </Image>
+                            </Viewbox>
+
+                            <!--  图片指示器  -->
+                            <StackPanel
+                                Margin="20"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Bottom"
+                                Orientation="Horizontal">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Setter Property="Background" Value="#AA000000" />
+                                        <Setter Property="Visibility" Value="Visible" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SlideImages.Count}" Value="0">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <ItemsControl ItemsSource="{Binding SlideImages}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Ellipse
+                                                Width="10"
+                                                Height="10"
+                                                Margin="5"
+                                                Fill="White"
+                                                Opacity="0.7" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!--  右侧控制面板  -->
+            <Border
+                Grid.Column="1"
+                Margin="10"
+                Background="White"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="10">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock
+                        Grid.Row="0"
+                        Margin="20,15,20,10"
+                        FontSize="18"
+                        FontWeight="Bold"
+                        Foreground="{DynamicResource PrimaryBrush}"
+                        Text="设备状态" />
+
+                    <!--  设备列表  -->
+                    <ScrollViewer Grid.Row="1" Margin="20,0">
+                        <ItemsControl ItemsSource="{Binding Devices}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border
+                                        Margin="0,5"
+                                        Padding="15"
+                                        Background="#F8F9FA"
+                                        BorderBrush="#DEE2E6"
+                                        BorderThickness="1"
+                                        CornerRadius="5">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+
+                                            <TextBlock
+                                                Grid.Row="0"
+                                                FontSize="14"
+                                                FontWeight="Bold"
+                                                Text="{Binding Name}" />
+
+                                            <TextBlock
+                                                Grid.Row="1"
+                                                Margin="0,2"
+                                                Foreground="Gray"
+                                                Text="{Binding IpAddress}" />
+
+                                            <StackPanel
+                                                Grid.Row="2"
+                                                Margin="0,5,0,0"
+                                                Orientation="Horizontal">
+                                                <Ellipse
+                                                    Width="10"
+                                                    Height="10"
+                                                    Margin="0,0,5,0"
+                                                    Fill="{Binding IsConnected, Converter={StaticResource BoolToColorConverter}}" />
+                                                <TextBlock FontSize="12" Text="{Binding IsConnected, Converter={StaticResource BoolToStringConverter}}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!--  操作按钮  -->
+                    <StackPanel Grid.Row="2" Margin="20,10,20,20">
+                        <Button
+                            Height="40"
+                            Margin="0,5"
+                            Command="{Binding ReviewStationCommand}"
+                            Content="复核台操作"
+                            Style="{StaticResource ButtonPrimary}" />
+                        <Button
+                            Height="40"
+                            Margin="0,5"
+                            Command="{Binding SupplementStationCommand}"
+                            Content="补缺台操作"
+                            Style="{StaticResource ButtonInfo}" />
+                        <Button
+                            Height="40"
+                            Margin="0,5"
+                            Command="{Binding SettingsCommand}"
+                            Content="系统配置"
+                            Style="{StaticResource ButtonDefault}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!--  状态栏  -->
+        <Border
+            Grid.Row="2"
+            Background="#F8F9FA"
+            BorderBrush="#DEE2E6"
+            BorderThickness="0,1,0,0">
+            <TextBlock
+                Margin="10,5"
+                VerticalAlignment="Center"
+                FontSize="12"
+                Text="{Binding StatusMessage}" />
+        </Border>
+    </Grid>
+</hc:Window>
